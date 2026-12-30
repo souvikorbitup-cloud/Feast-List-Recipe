@@ -43,6 +43,12 @@ if (list && filter) {
   let trashOpen = false;
   let confirmationResolver = null;
   let saveQueue = Promise.resolve();
+  let localSyncVersion = 0;
+  let syncInProgress = false;
+  let syncInterval = null;
+  let dirtyItems = new Map();
+  let syncVisibilityHandler = null;
+  let syncPageHideHandler = null;
   filter.disabled = true;
   openItemModalButton.disabled = true;
   itemForm
@@ -169,6 +175,7 @@ if (list && filter) {
           item.checked = checkbox.checked;
           row.classList.toggle("done", item.checked);
           updateProgress();
+          markDirty(item, "item");
           saveData("Purchase status saved.");
         });
 
@@ -201,6 +208,7 @@ if (list && filter) {
         assignment.value = item.assignedTo;
         assignment.addEventListener("change", () => {
           item.assignedTo = assignment.value;
+          markDirty(item, "item");
           render();
           saveData("Assignment saved.");
         });
@@ -285,20 +293,128 @@ if (list && filter) {
     window.renderLucideIcons?.(trashItems);
   }
 
+  function clone(value) {
+    return typeof structuredClone === "function"
+      ? structuredClone(value)
+      : JSON.parse(JSON.stringify(value));
+  }
+
+  function markDirty(item, kind) {
+    dirtyItems.set(item.id, {
+      kind,
+      item: clone(item),
+      token: {},
+    });
+  }
+
+  function clearCapturedDirty(captured) {
+    captured.forEach((entry, id) => {
+      const current = dirtyItems.get(id);
+      if (current?.token === entry.token) {
+        dirtyItems.delete(id);
+      }
+    });
+  }
+
+  function mergeRemoteWithDirty(remote, remainingDirty) {
+    const next = clone(remote);
+    if (!Array.isArray(next.items)) next.items = [];
+    if (!Array.isArray(next.deletedItems)) next.deletedItems = [];
+    next.syncVersion =
+      Number.isInteger(next.syncVersion) && next.syncVersion >= 0
+        ? next.syncVersion
+        : 0;
+
+    for (const [id, entry] of remainingDirty) {
+      next.items = next.items.filter((item) => item.id !== id);
+      next.deletedItems = next.deletedItems.filter((item) => item.id !== id);
+      if (entry.kind === "deleted") {
+        next.deletedItems.push(clone(entry.item));
+      } else {
+        next.items.push(clone(entry.item));
+      }
+    }
+    return next;
+  }
+
+  function applyRemoteData(remote) {
+    const selectedPerson = filter.value;
+    data = mergeRemoteWithDirty(remote, dirtyItems);
+    localSyncVersion = data.syncVersion;
+    if (!Array.isArray(data.deletedItems)) data.deletedItems = [];
+
+    filter.replaceChildren();
+    addOption(filter, "__all__", "Everyone");
+    data.people.forEach((person) => addOption(filter, person, person));
+    const selectedStillExists =
+      selectedPerson === "__all__" ||
+      data.people.includes(selectedPerson);
+    filter.value = selectedStillExists ? selectedPerson : "__all__";
+
+    categoryInput.replaceChildren();
+    data.categories.forEach((category) =>
+      addOption(categoryInput, category, category),
+    );
+    unitInput.replaceChildren();
+    Object.entries(unitLabels).forEach(([unit, label]) =>
+      addOption(unitInput, unit, label),
+    );
+    render();
+    updateProgress();
+    renderTrash();
+  }
+
+  async function putShoppingList(snapshot) {
+    const response = await fetch("/api/items", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(snapshot),
+    });
+    const result = await response.json();
+    if (response.status === 409) {
+      return { conflict: true, result };
+    }
+    if (!response.ok) {
+      throw new Error(result.error || "Could not save the list.");
+    }
+    return { conflict: false, result };
+  }
+
   function saveData(successMessage = "Saved.") {
-    const snapshot = JSON.stringify(data);
+    const snapshot = clone(data);
+    const capturedDirty = new Map(
+      [...dirtyItems].map(([id, entry]) => [
+        id,
+        { ...entry, item: clone(entry.item) },
+      ]),
+    );
+
     saveQueue = saveQueue
       .then(async () => {
-        const response = await fetch("/api/items", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: snapshot,
-        });
-        const result = await response.json();
-        if (!response.ok) {
-          throw new Error(result.error || "Could not save the list.");
+        let pendingSnapshot = snapshot;
+        let conflictAttempts = 0;
+        while (true) {
+          const outcome = await putShoppingList(pendingSnapshot);
+          if (outcome.conflict) {
+            conflictAttempts += 1;
+            if (conflictAttempts >= 5) {
+              throw new Error("The list changed repeatedly. Please try again.");
+            }
+            const latest = outcome.result.shoppingList;
+            pendingSnapshot = mergeRemoteWithDirty(latest, capturedDirty);
+            pendingSnapshot.syncVersion =
+              outcome.result.syncVersion ?? latest.syncVersion ?? 0;
+            continue;
+          }
+
+          const savedList =
+            outcome.result.shoppingList ||
+            mergeRemoteWithDirty(pendingSnapshot, dirtyItems);
+          clearCapturedDirty(capturedDirty);
+          applyRemoteData(savedList);
+          notifications.show(successMessage);
+          return;
         }
-        notifications.show(successMessage);
       })
       .catch((error) => {
         console.error("Could not save shopping list:", error);
@@ -350,6 +466,7 @@ if (list && filter) {
     if (!(await confirmMoveToBin(item.name))) return;
     data.items = data.items.filter((existing) => existing.id !== item.id);
     data.deletedItems.push(item);
+    markDirty(item, "deleted");
     if (editingId === item.id) resetItemForm();
     render();
     updateProgress();
@@ -362,6 +479,7 @@ if (list && filter) {
       (existing) => existing.id !== item.id,
     );
     data.items.push(item);
+    markDirty(item, "item");
     render();
     updateProgress();
     renderTrash();
@@ -382,14 +500,22 @@ if (list && filter) {
     const wasEditing = editingId !== null;
     if (wasEditing) {
       const item = data.items.find((entry) => entry.id === editingId);
+      if (!item) {
+        notifications.show("This item changed remotely. Reload it before editing.", "error");
+        itemDialog.close();
+        return;
+      }
       Object.assign(item, itemFields);
+      markDirty(item, "item");
     } else {
-      data.items.push({
+      const item = {
         id: crypto.randomUUID(),
         ...itemFields,
         assignedTo: "",
         checked: false,
-      });
+      };
+      data.items.push(item);
+      markDirty(item, "item");
     }
     resetItemForm();
     itemDialog.close();
@@ -446,6 +572,78 @@ if (list && filter) {
     renderTrash();
   });
 
+  async function checkForUpdates() {
+    if (syncInProgress || document.hidden) return;
+    syncInProgress = true;
+    try {
+      await saveQueue;
+      const response = await fetch("/api/sync", {
+        headers: { "Cache-Control": "no-store" },
+        cache: "no-store",
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || "Could not check for updates.");
+      }
+      const serverVersion =
+        Number.isInteger(result.syncVersion) && result.syncVersion >= 0
+          ? result.syncVersion
+          : 0;
+      if (serverVersion <= localSyncVersion) return;
+
+      const listResponse = await fetch("/api/items", {
+        cache: "no-store",
+      });
+      const latest = await listResponse.json();
+      if (!listResponse.ok) {
+        throw new Error(latest.error || "Could not load the latest list.");
+      }
+      applyRemoteData(latest);
+    } catch (error) {
+      console.error("Shopping list synchronization failed:", error);
+    } finally {
+      syncInProgress = false;
+    }
+  }
+
+  function stopSynchronizationPolling() {
+    if (syncInterval !== null) {
+      window.clearInterval(syncInterval);
+      syncInterval = null;
+    }
+  }
+
+  function startSynchronizationPolling() {
+    if (syncVisibilityHandler) {
+      document.removeEventListener("visibilitychange", syncVisibilityHandler);
+    }
+    if (syncPageHideHandler) {
+      window.removeEventListener("pagehide", syncPageHideHandler);
+    }
+    stopSynchronizationPolling();
+
+    syncVisibilityHandler = () => {
+      if (document.hidden) {
+        stopSynchronizationPolling();
+      } else {
+        checkForUpdates();
+        if (syncInterval === null) {
+          syncInterval = window.setInterval(checkForUpdates, 5000);
+        }
+      }
+    };
+    syncPageHideHandler = () => {
+      stopSynchronizationPolling();
+    };
+    document.addEventListener("visibilitychange", syncVisibilityHandler);
+    window.addEventListener("pagehide", syncPageHideHandler);
+
+    if (!document.hidden) {
+      syncInterval = window.setInterval(checkForUpdates, 5000);
+      checkForUpdates();
+    }
+  }
+
   async function loadData() {
     try {
       const response = await fetch("/api/items");
@@ -454,6 +652,10 @@ if (list && filter) {
         throw new Error(responseData.error || `HTTP ${response.status}`);
       }
       data = responseData;
+      localSyncVersion =
+        Number.isInteger(data.syncVersion) && data.syncVersion >= 0
+          ? data.syncVersion
+          : 0;
       if (!Array.isArray(data.deletedItems)) data.deletedItems = [];
       filter.replaceChildren();
       addOption(filter, "__all__", "Everyone");
@@ -474,6 +676,7 @@ if (list && filter) {
       render();
       updateProgress();
       renderTrash();
+      startSynchronizationPolling();
     } catch (error) {
       console.error("Could not load shopping list:", error);
       notifications.show(

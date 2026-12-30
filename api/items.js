@@ -1,4 +1,8 @@
-const { getShoppingList, saveShoppingList } = require("../lib/shopping-list");
+const {
+  RevisionConflictError,
+  getShoppingList,
+  saveShoppingList,
+} = require("../lib/shopping-list");
 const {
   ValidationError,
   validateShoppingList,
@@ -29,9 +33,21 @@ module.exports = async function itemsApi(request, response) {
         ? JSON.parse(request.body)
         : request.body;
     validateShoppingList(data);
-    await saveShoppingList(data);
-    sendJson(response, 200, { saved: true });
+    const shoppingList = await saveShoppingList(data);
+    sendJson(response, 200, {
+      saved: true,
+      syncVersion: shoppingList.syncVersion,
+      shoppingList,
+    });
   } catch (error) {
+    if (error instanceof RevisionConflictError) {
+      sendJson(response, 409, {
+        error: error.message,
+        syncVersion: error.latest.syncVersion,
+        shoppingList: error.latest,
+      });
+      return;
+    }
     if (
       error instanceof ValidationError ||
       error instanceof SyntaxError
