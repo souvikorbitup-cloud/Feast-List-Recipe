@@ -299,9 +299,33 @@ h2 {
 .assignee-legend-item {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   color: var(--muted);
   font-size: 12px;
+}
+.assignee-legend-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px;
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+}
+.assignee-legend-button:hover:not(:disabled) {
+  transform: none;
+  border-color: var(--line);
+  background: white;
+  box-shadow: none;
+}
+.assignee-legend-button[aria-pressed="true"] {
+  border-color: var(--line);
+  background: white;
+  color: var(--ink);
+}
+.assignee-legend-all .assignee-swatch {
+  background: var(--muted);
 }
 .assignee-swatch {
   width: 10px;

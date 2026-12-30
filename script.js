@@ -92,19 +92,39 @@ if (list && filter) {
 
   function renderAssigneeLegend() {
     assigneeLegend.replaceChildren();
-    data.people.forEach((person, index) => {
+    const options = [
+      { value: "__all__", label: "Everyone", count: data.items.length },
+      ...data.people.map((person, index) => ({
+        value: person,
+        label: person,
+        count: data.items.filter((item) => item.assignedTo === person).length,
+        index,
+      })),
+    ];
+    options.forEach(({ value, label, count, index }) => {
       const entry = document.createElement("li");
-      entry.className = `assignee-legend-item assignee-${(index % 6) + 1}`;
+      entry.className = "assignee-legend-item";
+      if (index !== undefined) {
+        entry.classList.add(`assignee-${(index % 6) + 1}`);
+      } else {
+        entry.classList.add("assignee-legend-all");
+      }
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "assignee-legend-button";
+      button.setAttribute("aria-pressed", String(filter.value === value));
+      button.addEventListener("click", () => {
+        filter.value = value;
+        render();
+      });
       const swatch = document.createElement("span");
       swatch.className = "assignee-swatch";
       swatch.setAttribute("aria-hidden", "true");
-      const assignedCount = data.items.filter(
-        (item) => item.assignedTo === person,
-      ).length;
-      entry.append(
+      button.append(
         swatch,
-        document.createTextNode(`${person} (${assignedCount})`),
+        document.createTextNode(`${label} (${count})`),
       );
+      entry.appendChild(button);
       assigneeLegend.appendChild(entry);
     });
   }
