@@ -6,6 +6,7 @@
     <title>Shopping List</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/style.css" />
+    <meta name="theme-color" content="#17382f" />
   </head>
   <body class="shopping-page">
     <div class="wrap">
@@ -49,6 +50,17 @@
           </span>
         </div>
       </header>
+
+      <div
+        id="realtimeStatus"
+        class="realtime-status"
+        role="status"
+        aria-live="polite"
+        data-state="offline"
+      >
+        <span class="realtime-status-dot" aria-hidden="true"></span>
+        <span id="realtimeStatusText">Offline</span>
+      </div>
 
       <section class="panel">
         <div class="progress-head">
@@ -188,6 +200,7 @@
       crossorigin="anonymous"
     ></script>
     <script defer src="/components.js"></script>
+    <script defer src="https://cdn.ably.com/lib/ably.min-3.js"></script>
     <script defer src="/script.js"></script>
   </body>
 </html>

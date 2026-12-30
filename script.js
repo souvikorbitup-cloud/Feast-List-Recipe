@@ -44,8 +44,13 @@ if (list && filter) {
   let confirmationResolver = null;
   let saveQueue = Promise.resolve();
   let localSyncVersion = 0;
-  let syncInProgress = false;
-  let syncInterval = null;
+  let refreshInProgress = false;
+  let refreshPending = false;
+  let desiredSyncVersion = 0;
+  let realtimeClient = null;
+  let realtimeChannel = null;
+  let anonymousRealtimeClientId = null;
+  let realtimeSafetyInterval = null;
   let dirtyItems = new Map();
   let syncVisibilityHandler = null;
   let syncPageHideHandler = null;
@@ -572,9 +577,82 @@ if (list && filter) {
     renderTrash();
   });
 
+  function setRealtimeStatus(state, text) {
+    const status = document.getElementById("realtimeStatus");
+    const statusText = document.getElementById("realtimeStatusText");
+    if (!status || !statusText) return;
+    status.dataset.state = state;
+    statusText.textContent = text;
+  }
+
+  function getAnonymousRealtimeClientId() {
+    if (anonymousRealtimeClientId) return anonymousRealtimeClientId;
+
+    const storageKey = "feast-list-realtime-client-id";
+    try {
+      const storedId = window.localStorage.getItem(storageKey);
+      if (/^anon-[0-9a-f]{32}$/i.test(storedId || "")) {
+        anonymousRealtimeClientId = storedId;
+        return storedId;
+      }
+    } catch (error) {
+      console.warn("Could not read the realtime client ID from storage:", error);
+    }
+
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    const randomId = Array.from(bytes, (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    anonymousRealtimeClientId = `anon-${randomId}`;
+    try {
+      window.localStorage.setItem(storageKey, anonymousRealtimeClientId);
+    } catch (error) {
+      console.warn("Could not persist the realtime client ID:", error);
+    }
+    return anonymousRealtimeClientId;
+  }
+
+  async function refreshShoppingListFromServer() {
+    if (refreshInProgress) {
+      refreshPending = true;
+      return;
+    }
+    refreshInProgress = true;
+    try {
+      await saveQueue;
+      const response = await fetch("/api/items", {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-store" },
+      });
+      const latest = await response.json();
+      if (!response.ok) {
+        throw new Error(latest.error || "Could not load the latest list.");
+      }
+      const receivedVersion =
+        Number.isInteger(latest.syncVersion) && latest.syncVersion >= 0
+          ? latest.syncVersion
+          : 0;
+      if (receivedVersion >= localSyncVersion) {
+        applyRemoteData(latest);
+        desiredSyncVersion = Math.max(desiredSyncVersion, receivedVersion);
+      }
+    } catch (error) {
+      console.error("Shopping list recovery refresh failed:", error);
+      setRealtimeStatus("offline", "Offline");
+    } finally {
+      refreshInProgress = false;
+      if (refreshPending) {
+        refreshPending = false;
+        if (desiredSyncVersion > localSyncVersion) {
+          refreshShoppingListFromServer();
+        }
+      }
+    }
+  }
+
   async function checkForUpdates() {
-    if (syncInProgress || document.hidden) return;
-    syncInProgress = true;
+    if (document.hidden) return;
     try {
       await saveQueue;
       const response = await fetch("/api/sync", {
@@ -589,59 +667,119 @@ if (list && filter) {
         Number.isInteger(result.syncVersion) && result.syncVersion >= 0
           ? result.syncVersion
           : 0;
-      if (serverVersion <= localSyncVersion) return;
-
-      const listResponse = await fetch("/api/items", {
-        cache: "no-store",
-      });
-      const latest = await listResponse.json();
-      if (!listResponse.ok) {
-        throw new Error(latest.error || "Could not load the latest list.");
+      if (serverVersion > localSyncVersion) {
+        desiredSyncVersion = Math.max(desiredSyncVersion, serverVersion);
+        await refreshShoppingListFromServer();
       }
-      applyRemoteData(latest);
     } catch (error) {
-      console.error("Shopping list synchronization failed:", error);
-    } finally {
-      syncInProgress = false;
+      console.error("Shopping list synchronization check failed:", error);
+      setRealtimeStatus("offline", "Offline");
     }
   }
 
-  function stopSynchronizationPolling() {
-    if (syncInterval !== null) {
-      window.clearInterval(syncInterval);
-      syncInterval = null;
+  function handleRealtimeEvent(message) {
+    const event = message?.data;
+    if (!event || event.type !== "list-updated") return;
+    const eventVersion =
+      Number.isInteger(event.syncVersion) && event.syncVersion >= 0
+        ? event.syncVersion
+        : null;
+    if (eventVersion === null) return;
+    if (eventVersion <= localSyncVersion) return;
+    if (eventVersion <= desiredSyncVersion) return;
+    desiredSyncVersion = eventVersion;
+    refreshShoppingListFromServer();
+  }
+
+  function stopRealtimeSynchronization() {
+    if (realtimeSafetyInterval !== null) {
+      window.clearInterval(realtimeSafetyInterval);
+      realtimeSafetyInterval = null;
+    }
+    if (realtimeChannel) {
+      realtimeChannel.unsubscribe();
+      realtimeChannel = null;
+    }
+    if (realtimeClient) {
+      realtimeClient.close();
+      realtimeClient = null;
     }
   }
 
-  function startSynchronizationPolling() {
+  function startRealtimeSynchronization() {
+    stopRealtimeSynchronization();
     if (syncVisibilityHandler) {
       document.removeEventListener("visibilitychange", syncVisibilityHandler);
     }
     if (syncPageHideHandler) {
       window.removeEventListener("pagehide", syncPageHideHandler);
     }
-    stopSynchronizationPolling();
 
     syncVisibilityHandler = () => {
-      if (document.hidden) {
-        stopSynchronizationPolling();
-      } else {
+      if (!document.hidden) {
         checkForUpdates();
-        if (syncInterval === null) {
-          syncInterval = window.setInterval(checkForUpdates, 5000);
-        }
+        startSafetyCheck();
+      } else if (realtimeSafetyInterval !== null) {
+        window.clearInterval(realtimeSafetyInterval);
+        realtimeSafetyInterval = null;
       }
     };
     syncPageHideHandler = () => {
-      stopSynchronizationPolling();
+      stopRealtimeSynchronization();
     };
     document.addEventListener("visibilitychange", syncVisibilityHandler);
     window.addEventListener("pagehide", syncPageHideHandler);
 
-    if (!document.hidden) {
-      syncInterval = window.setInterval(checkForUpdates, 5000);
-      checkForUpdates();
+    if (window.AblyPubSub?.createClient) {
+      setRealtimeStatus("reconnecting", "Reconnecting");
+      try {
+        realtimeClient = window.AblyPubSub.createClient({
+          authUrl: "/api/ably-token",
+          authMethod: "GET",
+          authParams: {
+            clientId: getAnonymousRealtimeClientId(),
+          },
+          autoConnect: true,
+          echoMessages: false,
+        });
+        realtimeChannel = realtimeClient.channels.get("shopping-list:main");
+        realtimeChannel
+          .subscribe("list-updated", handleRealtimeEvent)
+          .catch((error) => {
+            console.error("Could not subscribe to Ably updates:", error);
+            setRealtimeStatus("offline", "Realtime unavailable");
+          });
+        realtimeClient.connection.on((stateChange) => {
+          const state = stateChange.current;
+          if (state === "connected") {
+            setRealtimeStatus("connected", "Connected");
+            checkForUpdates();
+          } else if (state === "connecting") {
+            setRealtimeStatus("reconnecting", "Reconnecting");
+          } else if (state === "disconnected" || state === "suspended") {
+            setRealtimeStatus("reconnecting", "Reconnecting");
+          } else if (state === "failed" || state === "closed") {
+            setRealtimeStatus("offline", "Realtime unavailable");
+          }
+        });
+      } catch (error) {
+        console.error("Could not initialize Ably realtime:", error);
+        setRealtimeStatus("offline", "Realtime unavailable");
+      }
+    } else {
+      setRealtimeStatus("offline", "Realtime unavailable");
     }
+
+    startSafetyCheck();
+    checkForUpdates();
+  }
+
+  function startSafetyCheck() {
+    if (realtimeSafetyInterval !== null) {
+      window.clearInterval(realtimeSafetyInterval);
+    }
+    if (document.hidden) return;
+    realtimeSafetyInterval = window.setInterval(checkForUpdates, 60000);
   }
 
   async function loadData() {
@@ -676,7 +814,7 @@ if (list && filter) {
       render();
       updateProgress();
       renderTrash();
-      startSynchronizationPolling();
+      startRealtimeSynchronization();
     } catch (error) {
       console.error("Could not load shopping list:", error);
       notifications.show(

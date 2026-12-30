@@ -7,6 +7,7 @@ const {
   ValidationError,
   validateShoppingList,
 } = require("../lib/validation");
+const { publishListUpdated } = require("../lib/ably");
 
 function sendJson(response, status, data) {
   response.statusCode = status;
@@ -34,6 +35,14 @@ module.exports = async function itemsApi(request, response) {
         : request.body;
     validateShoppingList(data);
     const shoppingList = await saveShoppingList(data);
+    try {
+      await publishListUpdated(
+        shoppingList.syncVersion,
+        shoppingList.updatedAt || new Date().toISOString(),
+      );
+    } catch (error) {
+      console.error("Ably notification publish failed:", error);
+    }
     sendJson(response, 200, {
       saved: true,
       syncVersion: shoppingList.syncVersion,

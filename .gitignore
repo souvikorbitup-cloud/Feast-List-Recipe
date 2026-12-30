@@ -4,4 +4,5 @@ node_modules/
 !.env.example
 scripts/
 test/
+tests/
 data/

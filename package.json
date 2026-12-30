@@ -11,6 +11,7 @@
     "node": ">=20.19.0"
   },
   "dependencies": {
+    "@ably/pubsub-server": "^3.4.1",
     "mongodb": "^7.9.0"
   }
 }

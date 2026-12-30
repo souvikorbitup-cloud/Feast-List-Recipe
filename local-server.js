@@ -11,6 +11,11 @@ const {
   ValidationError,
   validateShoppingList,
 } = require("./lib/validation");
+const {
+  createSubscriberTokenRequest,
+  isValidAnonymousClientId,
+  publishListUpdated,
+} = require("./lib/ably");
 
 const staticFiles = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
@@ -69,6 +74,14 @@ function createServer() {
           const data = await readRequestJson(request);
           validateShoppingList(data);
           const shoppingList = await saveShoppingList(data);
+          try {
+            await publishListUpdated(
+              shoppingList.syncVersion,
+              shoppingList.updatedAt || new Date().toISOString(),
+            );
+          } catch (error) {
+            console.error("Ably notification publish failed:", error);
+          }
           sendJson(response, 200, {
             saved: true,
             syncVersion: shoppingList.syncVersion,
@@ -78,6 +91,43 @@ function createServer() {
         }
         response.setHeader("Allow", "GET, PUT");
         sendJson(response, 405, { error: "Method not allowed." });
+        return;
+      }
+      if (pathname === "/api/ably-token") {
+        if (request.method !== "GET") {
+          response.setHeader("Allow", "GET");
+          sendJson(response, 405, { error: "Method not allowed." });
+          return;
+        }
+        try {
+          const clientId = new URL(request.url, "http://localhost")
+            .searchParams.get("clientId");
+          if (!isValidAnonymousClientId(clientId)) {
+            sendJson(response, 400, {
+              error: "A valid anonymous client ID is required.",
+            });
+            return;
+          }
+          sendJson(
+            response,
+            200,
+            await createSubscriberTokenRequest(clientId),
+          );
+        } catch (error) {
+          if (
+            error?.message === "ABLY_API_KEY is not configured." ||
+            error?.message === "ABLY_API_KEY is missing or invalid."
+          ) {
+            sendJson(response, 503, {
+              error: "Realtime synchronization is unavailable.",
+            });
+          } else {
+            console.error("Ably token request failed:", error);
+            sendJson(response, 502, {
+              error: "Unable to issue a realtime subscription token.",
+            });
+          }
+        }
         return;
       }
       if (pathname === "/api/sync") {

@@ -35,6 +35,35 @@ body {
   margin: 32px auto;
   padding: 0 16px;
 }
+.realtime-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  margin: -10px 0 12px auto;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 12px;
+  width: fit-content;
+}
+.realtime-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9aa69f;
+}
+.realtime-status[data-state="connected"] .realtime-status-dot {
+  background: #2f8a5b;
+}
+.realtime-status[data-state="reconnecting"] .realtime-status-dot {
+  background: #d79545;
+}
+.realtime-status[data-state="offline"] .realtime-status-dot {
+  background: #a6afa9;
+}
 .hero {
   position: relative;
   overflow: hidden;
