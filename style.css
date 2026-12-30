@@ -251,6 +251,65 @@ h2 {
 .item:hover {
   background: #f7f9f7;
 }
+.assignee-1 {
+  --assignee-color: #0f766e;
+  --assignee-tint: #f0fdfa;
+  --assignee-hover: #ccfbf1;
+}
+.assignee-2 {
+  --assignee-color: #2563eb;
+  --assignee-tint: #eff6ff;
+  --assignee-hover: #dbeafe;
+}
+.assignee-3 {
+  --assignee-color: #c2410c;
+  --assignee-tint: #fff7ed;
+  --assignee-hover: #ffedd5;
+}
+.assignee-4 {
+  --assignee-color: #7e22ce;
+  --assignee-tint: #faf5ff;
+  --assignee-hover: #f3e8ff;
+}
+.assignee-5 {
+  --assignee-color: #be123c;
+  --assignee-tint: #fff1f2;
+  --assignee-hover: #ffe4e6;
+}
+.assignee-6 {
+  --assignee-color: #4d7c0f;
+  --assignee-tint: #f7fee7;
+  --assignee-hover: #ecfccb;
+}
+.item[class*="assignee-"] {
+  border-left: 4px solid var(--assignee-color);
+  background: var(--assignee-tint);
+}
+.item[class*="assignee-"]:hover {
+  background: var(--assignee-hover);
+}
+.assignee-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.assignee-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.assignee-swatch {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--assignee-color);
+}
 .item:first-of-type {
   border-top: 0;
 }

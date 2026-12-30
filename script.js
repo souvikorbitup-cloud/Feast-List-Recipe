@@ -18,6 +18,7 @@ if (list && filter) {
   const saveItemButton = document.getElementById("saveItem");
   const categoryInput = document.getElementById("itemCategory");
   const unitInput = document.getElementById("itemUnit");
+  const assigneeLegend = document.getElementById("assigneeLegend");
   const recycleBinButton = document.querySelector("recycle-bin-button");
   const trashPanel = document.getElementById("trashPanel");
   const trashCount = document.getElementById("trashCount");
@@ -83,6 +84,24 @@ if (list && filter) {
       `${done} / ${total} items (${Math.round(pct)}%)`;
   }
 
+  function getAssigneeClass(personName) {
+    const personIndex = data.people.indexOf(personName);
+    return personIndex < 0 ? "" : `assignee-${(personIndex % 6) + 1}`;
+  }
+
+  function renderAssigneeLegend() {
+    assigneeLegend.replaceChildren();
+    data.people.forEach((person, index) => {
+      const entry = document.createElement("li");
+      entry.className = `assignee-legend-item assignee-${(index % 6) + 1}`;
+      const swatch = document.createElement("span");
+      swatch.className = "assignee-swatch";
+      swatch.setAttribute("aria-hidden", "true");
+      entry.append(swatch, document.createTextNode(person));
+      assigneeLegend.appendChild(entry);
+    });
+  }
+
   function render() {
     list.replaceChildren();
     const person = filter.value;
@@ -111,6 +130,8 @@ if (list && filter) {
       categoryItems.forEach((item) => {
         const row = document.createElement("div");
         row.className = "item" + (item.checked ? " done" : "");
+        const assigneeClass = getAssigneeClass(item.assignedTo);
+        if (assigneeClass) row.classList.add(assigneeClass);
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
@@ -413,6 +434,7 @@ if (list && filter) {
       data.categories.forEach((category) =>
         addOption(categoryInput, category, category),
       );
+      renderAssigneeLegend();
       unitInput.replaceChildren();
       Object.entries(unitLabels).forEach(([unit, label]) =>
         addOption(unitInput, unit, label),
