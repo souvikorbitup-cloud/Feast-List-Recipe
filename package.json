@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "node --env-file=.env.local server.js",
+    "start": "node --env-file=.env.local local-server.js",
     "migrate": "node --env-file=.env.local scripts/migrate-items.js",
     "test": "node --test"
   },
