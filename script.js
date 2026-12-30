@@ -99,7 +99,7 @@ if (list && filter) {
         label: person,
         count: data.items.filter((item) => item.assignedTo === person).length,
         index,
-      })),
+      })).filter((option) => option.count > 0),
     ];
     options.forEach(({ value, label, count, index }) => {
       const entry = document.createElement("li");
