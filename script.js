@@ -98,12 +98,19 @@ if (list && filter) {
       const swatch = document.createElement("span");
       swatch.className = "assignee-swatch";
       swatch.setAttribute("aria-hidden", "true");
-      entry.append(swatch, document.createTextNode(person));
+      const assignedCount = data.items.filter(
+        (item) => item.assignedTo === person,
+      ).length;
+      entry.append(
+        swatch,
+        document.createTextNode(`${person} (${assignedCount})`),
+      );
       assigneeLegend.appendChild(entry);
     });
   }
 
   function render() {
+    renderAssigneeLegend();
     list.replaceChildren();
     const person = filter.value;
     data.categories.forEach((category) => {
@@ -435,7 +442,6 @@ if (list && filter) {
       data.categories.forEach((category) =>
         addOption(categoryInput, category, category),
       );
-      renderAssigneeLegend();
       unitInput.replaceChildren();
       Object.entries(unitLabels).forEach(([unit, label]) =>
         addOption(unitInput, unit, label),
