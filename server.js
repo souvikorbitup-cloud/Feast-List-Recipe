@@ -15,6 +15,7 @@ const staticFiles = new Map([
   ["/components.js", ["components.js", "text/javascript; charset=utf-8"]],
   ["/style.css", ["style.css", "text/css; charset=utf-8"]],
   ["/script.js", ["script.js", "text/javascript; charset=utf-8"]],
+  ["/favicon.svg", ["favicon.svg", "image/svg+xml"]],
 ]);
 
 class RequestError extends Error {
@@ -102,11 +103,13 @@ function createServer() {
   });
 }
 
+const server = createServer();
+
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
-  createServer().listen(port, "127.0.0.1", () => {
+  server.listen(port, "127.0.0.1", () => {
     console.log(`Shopping list available at http://localhost:${port}`);
   });
 }
 
-module.exports = { createServer };
+module.exports = server;
