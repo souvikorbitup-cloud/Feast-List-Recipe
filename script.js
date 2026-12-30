@@ -36,6 +36,7 @@ if (list && filter) {
     মাংস: "drumstick",
     সবজি: "carrot",
     মুদিখানা: "shopping-basket",
+    অন্যান্য: "tag",
   };
   let data;
   let editingId = null;
