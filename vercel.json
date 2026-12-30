@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/cooking-guide",
+      "destination": "/guide.html"
+    }
+  ]
+}

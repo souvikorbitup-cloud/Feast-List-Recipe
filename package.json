@@ -1,0 +1,16 @@
+{
+  "name": "31st-feast-list",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file=.env.local server.js",
+    "migrate": "node --env-file=.env.local scripts/migrate-items.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "mongodb": "^7.9.0"
+  }
+}

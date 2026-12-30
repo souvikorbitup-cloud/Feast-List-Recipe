@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>রান্নার প্রস্তুতি গাইড</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="guide-page">
+    <div class="wrap">
+      <site-navbar active-page="guide"></site-navbar>
+      <header class="hero">
+        <h1>
+          <i data-lucide="chef-hat" class="hero-icon" aria-hidden="true"></i>
+          <span>রান্নার প্রস্তুতি ও ধাপে ধাপে গাইড</span>
+        </h1>
+        <p>
+          একসঙ্গে চারটি পদ রান্নার জন্য বাংলা প্রস্তুতি তালিকা। প্রতিটি ধাপ শেষ
+          হলে টিক দিন।
+        </p>
+        <div class="chips">
+          <span class="chip">
+            <i data-lucide="drumstick" aria-hidden="true"></i>চিকেন পপকর্ন:
+            ৫০০ গ্রাম
+          </span>
+          <span class="chip">
+            <i data-lucide="flame" aria-hidden="true"></i>চিকেন কাবাব: ২ কেজি
+          </span>
+          <span class="chip">
+            <i data-lucide="cooking-pot" aria-hidden="true"></i>চিকেন কষা:
+            ১.৫ কেজি
+          </span>
+          <span class="chip">
+            <i data-lucide="wheat" aria-hidden="true"></i>ভাত: ৬০০ গ্রাম চাল
+          </span>
+        </div>
+      </header>
+
+      <section class="progress">
+        <div class="progressline">
+          <span class="progress-title">
+            <i
+              data-lucide="chart-no-axes-column-increasing"
+              aria-hidden="true"
+            ></i>
+            সামগ্রিক প্রস্তুতির অগ্রগতি
+          </span
+          ><span id="progressText">০ / ০ ধাপ</span>
+        </div>
+        <div class="track"><div class="fill" id="progressFill"></div></div>
+      </section>
+
+      <nav class="tabs" aria-label="রান্নার বিভাগ">
+        <button class="tab active" data-tab="overview">
+          <i data-lucide="list-checks" aria-hidden="true"></i>সার্বিক প্রস্তুতি
+        </button>
+        <button class="tab" data-tab="popcorn">
+          <i data-lucide="drumstick" aria-hidden="true"></i>চিকেন পপকর্ন
+        </button>
+        <button class="tab" data-tab="kabab">
+          <i data-lucide="flame" aria-hidden="true"></i>চিকেন কাবাব
+        </button>
+        <button class="tab" data-tab="kosha">
+          <i data-lucide="cooking-pot" aria-hidden="true"></i>চিকেন কষা
+        </button>
+        <button class="tab" data-tab="rice">
+          <i data-lucide="wheat" aria-hidden="true"></i>ভাত
+        </button>
+        <button class="tab" data-tab="shared">
+          <i data-lucide="list-todo" aria-hidden="true"></i>একসঙ্গে প্রস্তুতি
+        </button>
+      </nav>
+
+      <main>
+        <section class="content panel active" id="overview">
+          <h2>সার্বিক প্রস্তুতি</h2>
+          <p class="sub">
+            রান্না শুরু করার আগে এই কাজগুলো করে নিলে সময় বাঁচবে এবং রান্না
+            গোছানো থাকবে।
+          </p>
+          <h3>প্রথমে যা করবেন</h3>
+          <div class="step">
+            <input type="checkbox" /><label
+              >সব উপকরণ বাজারের তালিকা অনুযায়ী এক জায়গায় জড়ো করুন এবং পরিমাণ
+              মিলিয়ে নিন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >কাঁচা চিকেন আলাদা পাত্রে রাখুন। কাঁচা মাংস ধরার পর হাত, ছুরি ও
+              কাটিং বোর্ড ভালোভাবে ধুয়ে নিন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >চিকেন ৩ ভাগে ওজন করুন: ৫০০ গ্রাম পপকর্ন, ২ কেজি কাবাব, ১.৫ কেজি
+              কষা।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >পেঁয়াজ, আদা, রসুন, কাঁচালঙ্কা, ধনেপাতা ধুয়ে
+              প্রয়োজনমতো কেটে/বেটে নিন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >শুকনো মশলা আলাদা ছোট বাটিতে মেপে রাখুন; লবণ একবারে বেশি না দিয়ে
+              স্বাদমতো ধাপে ধাপে দিন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >প্রথমে কাবাব ও পপকর্নের চিকেন মেরিনেট করে ফ্রিজে রাখুন; এরপর কষার
+              রান্না শুরু করুন।</label
+            >
+          </div>
+          <div class="tip">
+            <i data-lucide="shield-alert" aria-hidden="true"></i>
+            <div>
+              <strong>গুরুত্বপূর্ণ:</strong> মেরিনেট করা কাঁচা চিকেন ঘরের
+              তাপমাত্রায় ফেলে রাখবেন না। ঢেকে ফ্রিজে রাখুন। কাঁচা চিকেনের
+              মেরিনেড সস হিসেবে ব্যবহার করবেন না, যদি না ভালোভাবে ফুটিয়ে নেন।
+            </div>
+          </div>
+        </section>
+
+        <section class="content panel" id="popcorn">
+          <h2>
+            <i data-lucide="drumstick" aria-hidden="true"></i>
+            <span>চিকেন পপকর্ন</span>
+            <span class="badge">৫০০ গ্রাম চিকেন</span>
+          </h2>
+          <p class="sub">ছোট ছোট বোনলেস টুকরো, মশলাদার কোটিং ও মুচমুচে ভাজা।</p>
+          <h3>উপকরণ</h3>
+          <div class="ing">
+            <span>বোনলেস চিকেন, ছোট কিউব</span
+            ><span class="qty">৫০০ গ্রাম</span>
+          </div>
+          <div class="ing">
+            <span>আদা-রসুন বাটা</span><span class="qty">১ টেবিল চামচ</span>
+          </div>
+          <div class="ing">
+            <span>লবণ</span><span class="qty">স্বাদমতো</span>
+          </div>
+          <div class="ing">
+            <span>লঙ্কার গুঁড়ো ও গোলমরিচ</span
+            ><span class="qty">১ চা চামচ করে</span>
+          </div>
+          <div class="ing"><span>ডিম</span><span class="qty">১টি</span></div>
+          <div class="ing"><span>ময়দা</span><span class="qty">½ কাপ</span></div>
+          <div class="ing">
+            <span>কর্নফ্লাওয়ার</span><span class="qty">½ কাপ</span>
+          </div>
+          <div class="ing">
+            <span>ব্রেডক্রাম্বস</span><span class="qty">১ কাপ</span>
+          </div>
+          <div class="ing">
+            <span>তেল</span><span class="qty">ভাজার জন্য</span>
+          </div>
+          <h3>প্রস্তুতির ধাপ</h3>
+          <div class="step">
+            <input type="checkbox" /><label
+              >চিকেন ছোট, প্রায় সমান মাপের টুকরো করুন। ধোয়ার প্রয়োজন হলে ছিটা
+              এড়িয়ে ধুয়ে পানি ভালোভাবে ঝরিয়ে নিন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >চিকেনের সঙ্গে আদা-রসুন বাটা, লবণ, লঙ্কার গুঁড়ো ও গোলমরিচ মিশিয়ে
+              ২০–৩০ মিনিট ফ্রিজে মেরিনেট করুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >একটি বাটিতে ময়দা ও কর্নফ্লাওয়ার মেশান। অন্য বাটিতে ডিম ফেটিয়ে
+              রাখুন এবং আলাদা প্লেটে ব্রেডক্রাম্বস রাখুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >প্রতিটি চিকেন টুকরো প্রথমে শুকনো মিশ্রণে, তারপর ডিমে, শেষে
+              ব্রেডক্রাম্বসে ভালোভাবে কোট করুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >মাঝারি গরম তেলে অল্প অল্প করে ভাজুন। পাত্রে বেশি টুকরো দেবেন না,
+              তেলের তাপমাত্রা কমে যাবে।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >টুকরোগুলো সোনালি ও পুরোপুরি সেদ্ধ হওয়া পর্যন্ত ভাজুন। সবচেয়ে মোটা
+              টুকরোর ভেতরও কাঁচা থাকবে না—নিরাপদ অভ্যন্তরীণ তাপমাত্রা ৭৪°C হওয়া
+              উচিত।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >ঝাঁঝরি বা টিস্যুতে তুলে গরম গরম পরিবেশন করুন।</label
+            >
+          </div>
+          <div class="tip">
+            মুচমুচে করার জন্য কোটিংয়ের পর ১০ মিনিট ফ্রিজে রেখে তারপর ভাজতে
+            পারেন।
+          </div>
+        </section>
+
+        <section class="content panel" id="kabab">
+          <h2>
+            <i data-lucide="flame" aria-hidden="true"></i>
+            <span>চিকেন কাবাব</span>
+            <span class="badge">২ কেজি চিকেন</span>
+          </h2>
+          <p class="sub">
+            এই গাইডে বোনলেস চিকেন টিক্কা/কাবাবের সাধারণ মেরিনেড ধরা হয়েছে।
+          </p>
+          <h3>উপকরণ</h3>
+          <div class="ing">
+            <span>বোনলেস চিকেন, মাঝারি কিউব</span
+            ><span class="qty">২ কেজি</span>
+          </div>
+          <div class="ing">
+            <span>টক দই</span><span class="qty">৪০০–৫০০ গ্রাম</span>
+          </div>
+          <div class="ing">
+            <span>আদা-রসুন বাটা</span><span class="qty">৩ টেবিল চামচ</span>
+          </div>
+          <div class="ing">
+            <span>লেবুর রস</span><span class="qty">৩–৪ টেবিল চামচ</span>
+          </div>
+          <div class="ing">
+            <span>লঙ্কার গুঁড়ো / কাশ্মীরি লঙ্কা</span
+            ><span class="qty">স্বাদ ও রং অনুযায়ী</span>
+          </div>
+          <div class="ing">
+            <span>হলুদ, ধনে ও জিরে গুঁড়ো</span
+            ><span class="qty">প্রতিটি ১–২ চা চামচ</span>
+          </div>
+          <div class="ing">
+            <span>গরম মশলা / কাবাব মশলা</span
+            ><span class="qty">২–৩ টেবিল চামচ মোট</span>
+          </div>
+          <div class="ing">
+            <span>সরিষার তেল</span><span class="qty">৩ টেবিল চামচ</span>
+          </div>
+          <div class="ing">
+            <span>লবণ</span><span class="qty">স্বাদমতো</span>
+          </div>
+          <div class="ing">
+            <span>পেঁয়াজ ও ক্যাপসিকাম</span
+            ><span class="qty">কিউব করে, ইচ্ছেমতো</span>
+          </div>
+          <h3>প্রস্তুতির ধাপ</h3>
+          <div class="step">
+            <input type="checkbox" /><label
+              >চিকেনের অতিরিক্ত পানি ঝরিয়ে মাঝারি সমান কিউব করে নিন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >দই ভালোভাবে ফেটিয়ে আদা-রসুন বাটা, লেবুর রস, সব গুঁড়ো মশলা, লবণ ও
+              সরিষার তেল মেশান।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >চিকেন মেরিনেডে মাখিয়ে ঢেকে ফ্রিজে অন্তত ২–৪ ঘণ্টা রাখুন। বেশি সময়
+              রাখলে ফ্রিজেই রাখবেন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >কাঠের শিকে ব্যবহার করলে আগে পানিতে ভিজিয়ে নিন। চিকেন, পেঁয়াজ ও
+              ক্যাপসিকাম পালা করে শিকে গাঁথুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >ওভেন/গ্রিল/তাওয়া মাঝারি-উচ্চ আঁচে গরম করুন। অল্প তেল ব্রাশ করে
+              কাবাব বসান।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >মাঝে মাঝে উল্টে চারদিক সেঁকে নিন। চিকেনের ভেতর ৭৪°C না হওয়া
+              পর্যন্ত রান্না করুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >নামিয়ে ২–৩ মিনিট রেখে লেবু ও ধনেপাতা দিয়ে পরিবেশন করুন।</label
+            >
+          </div>
+          <div class="tip">
+            কাবাবের ধরন যদি শামি, সিক বা রেশমি কাবাব হয়, উপকরণ ও পদ্ধতি আলাদা
+            হবে। এই পরিমাণটি চিকেন টিক্কা-ধাঁচের কাবাবের জন্য।
+          </div>
+        </section>
+
+        <section class="content panel" id="kosha">
+          <h2>
+            <i data-lucide="cooking-pot" aria-hidden="true"></i>
+            <span>চিকেন কষা</span>
+            <span class="badge">১.৫ কেজি চিকেন</span>
+          </h2>
+          <p class="sub">ঘন মশলাদার ঝোল/মাখা মাখা গ্রেভির জন্য।</p>
+          <h3>উপকরণ</h3>
+          <div class="ing">
+            <span>চিকেন</span><span class="qty">১.৫ কেজি</span>
+          </div>
+          <div class="ing">
+            <span>পেঁয়াজ কুচি</span><span class="qty">৫০০–৬০০ গ্রাম</span>
+          </div>
+          <div class="ing">
+            <span>টমেটো</span><span class="qty">২টি ছোট / ২০০–২৫০ গ্রাম</span>
+          </div>
+          <div class="ing">
+            <span>টক দই</span><span class="qty">১৫০–২০০ গ্রাম</span>
+          </div>
+          <div class="ing">
+            <span>আদা-রসুন বাটা</span><span class="qty">৩ টেবিল চামচ</span>
+          </div>
+          <div class="ing">
+            <span>হলুদ, লঙ্কা, ধনে ও জিরে গুঁড়ো</span
+            ><span class="qty">স্বাদমতো, প্রায় ১–২ চা চামচ করে</span>
+          </div>
+          <div class="ing">
+            <span>গরম মশলা</span><span class="qty">১–২ চা চামচ</span>
+          </div>
+          <div class="ing">
+            <span>তেজপাতা, দারুচিনি, এলাচ, লবঙ্গ</span
+            ><span class="qty">অল্প</span>
+          </div>
+          <div class="ing">
+            <span>সরিষার তেল / সয়াবিন তেল</span
+            ><span class="qty">১০০–১২০ মিলি</span>
+          </div>
+          <div class="ing">
+            <span>লবণ ও চিনি</span><span class="qty">স্বাদমতো</span>
+          </div>
+          <h3>প্রস্তুতির ধাপ</h3>
+          <div class="step">
+            <input type="checkbox" /><label
+              >চিকেন ধুয়ে পানি ঝরিয়ে দই, অল্প হলুদ, লঙ্কা, লবণ ও সামান্য
+              আদা-রসুন বাটা দিয়ে ৩০ মিনিট মেরিনেট করুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >কড়াইয়ে তেল গরম করে তেজপাতা, দারুচিনি, এলাচ ও লবঙ্গ ফোড়ন
+              দিন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >পেঁয়াজ দিয়ে মাঝারি আঁচে বাদামি হওয়া পর্যন্ত ভাজুন। এরপর বাকি
+              আদা-রসুন বাটা দিয়ে কাঁচা গন্ধ চলে যাওয়া পর্যন্ত নাড়ুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >টমেটো ও গুঁড়ো মশলা দিন। অল্প পানি ছিটিয়ে মশলা থেকে তেল ছাড়তে শুরু
+              করা পর্যন্ত কষান।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >মেরিনেট করা চিকেন দিয়ে মাঝারি-উচ্চ আঁচে ৮–১০ মিনিট ভালোভাবে
+              কষান।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >প্রয়োজনমতো গরম পানি দিন, ঢেকে মাঝারি-কম আঁচে চিকেন পুরোপুরি সেদ্ধ
+              হওয়া পর্যন্ত রান্না করুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >ঝোল ঘন হলে গরম মশলা, সামান্য চিনি ও লবণ ঠিক করে দিন। তেল উপরে
+              উঠলে নামিয়ে নিন।</label
+            >
+          </div>
+          <div class="tip">
+            চিকেনের সবচেয়ে মোটা অংশের অভ্যন্তরীণ তাপমাত্রা ৭৪°C হওয়া নিরাপদ। ঝোল
+            বেশি শুকিয়ে গেলে অল্প গরম পানি যোগ করুন।
+          </div>
+        </section>
+
+        <section class="content panel" id="rice">
+          <h2>
+            <i data-lucide="wheat" aria-hidden="true"></i>
+            <span>সাদা ভাত</span>
+            <span class="badge">৬০০ গ্রাম চাল</span>
+          </h2>
+          <p class="sub">
+            সাধারণ সাদা ভাতের জন্য। চালের ধরন অনুযায়ী পানির পরিমাণ বদলাতে পারে।
+          </p>
+          <h3>উপকরণ</h3>
+          <div class="ing">
+            <span>চাল</span><span class="qty">৬০০ গ্রাম</span>
+          </div>
+          <div class="ing">
+            <span>পানি</span
+            ><span class="qty">প্রায় ১.২–১.৫ লিটার (চাল অনুযায়ী)</span>
+          </div>
+          <div class="ing">
+            <span>লবণ</span><span class="qty">ঐচ্ছিক, সামান্য</span>
+          </div>
+          <h3>প্রস্তুতির ধাপ</h3>
+          <div class="step">
+            <input type="checkbox" /><label
+              >চাল ২–৩ বার পানি দিয়ে ধুয়ে নিন, পানি মোটামুটি পরিষ্কার হওয়া
+              পর্যন্ত।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >চাল ১৫–২০ মিনিট ভিজিয়ে রাখুন; তারপর পানি ঝরিয়ে নিন। (সময় কম থাকলে
+              এই ধাপ বাদ দিতে পারেন।)</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >হাঁড়িতে পানি ফুটিয়ে চাল ও সামান্য লবণ দিন। চালের ধরন অনুযায়ী পানি
+              সামঞ্জস্য করুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >মাঝারি আঁচে চাল সেদ্ধ করুন। মাঝে একবার আলতো করে নেড়ে দিন, যাতে
+              তলায় না ধরে।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >চাল সেদ্ধ হলে অতিরিক্ত পানি থাকলে ঝরিয়ে নিন। ঢাকনা দিয়ে কম আঁচে ৫
+              মিনিট দমে রাখুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >চুলা বন্ধ করে ৫ মিনিট রেখে কাঁটাচামচ/খুন্তি দিয়ে আলতো করে ঝরঝরে
+              করে পরিবেশন করুন।</label
+            >
+          </div>
+          <div class="tip">
+            বাসমতি বা আতপ চাল হলে পানি কম লাগতে পারে; সিদ্ধ চাল হলে বেশি লাগতে
+            পারে। প্যাকেটের নির্দেশনা থাকলে সেটি অনুসরণ করুন।
+          </div>
+        </section>
+
+        <section class="content panel" id="shared">
+          <h2>
+            <i data-lucide="list-checks" aria-hidden="true"></i>
+            <span>একসঙ্গে প্রস্তুতি ও কাজের ক্রম</span>
+          </h2>
+          <p class="sub">
+            যে উপকরণ একাধিক পদে লাগবে, সেগুলো একবারে কেটে/মেপে আলাদা পাত্রে ভাগ
+            করে রাখুন।
+          </p>
+          <h3>একবারে প্রস্তুত করুন</h3>
+          <div class="step">
+            <input type="checkbox" /><label
+              >পেঁয়াজ: কষার জন্য বেশি পরিমাণ কুচি করুন; কাবাবের জন্য কিছু বড়
+              কিউব আলাদা রাখুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >আদা-রসুন: বাটা তৈরি করে তিন ভাগে ভাগ করুন—পপকর্ন, কাবাব ও
+              কষা।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >লেবু: কাবাবের জন্য রস বের করুন; পরিবেশনের জন্য কয়েকটি ফালি আলাদা
+              রাখুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >ধনেপাতা ও পুদিনা ধুয়ে শুকিয়ে নিন; সাজানো ও পরিবেশনের জন্য আলাদা
+              রাখুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              >লবণ, হলুদ, লঙ্কা, জিরে, ধনে ও গরম মশলা আলাদা বাটিতে মেপে রাখুন।
+              সব পদে একই মশলা ব্যবহার হলেও প্রতিটি পদের ভাগ আলাদা রাখুন।</label
+            >
+          </div>
+          <h3>প্রস্তাবিত রান্নার ক্রম</h3>
+          <div class="step">
+            <input type="checkbox" /><label
+              ><strong>১.</strong> প্রথমে কাবাব ও পপকর্নের চিকেন মেরিনেট করে
+              ফ্রিজে রাখুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              ><strong>২.</strong> চিকেন কষা রান্না করে ঢেকে গরম রাখুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              ><strong>৩.</strong> কাবাব গ্রিল/তাওয়ায় রান্না করুন এবং ঢেকে
+              রাখুন।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              ><strong>৪.</strong> ভাত রান্না করুন; পরিবেশনের কাছাকাছি সময়ে করলে
+              ভালো থাকবে।</label
+            >
+          </div>
+          <div class="step">
+            <input type="checkbox" /><label
+              ><strong>৫.</strong> সবশেষে চিকেন পপকর্ন ভাজুন, যাতে মুচমুচে
+              থাকে।</label
+            >
+          </div>
+          <div class="tip">
+            <strong>পরিমাণের নোট:</strong> এটি ঘরোয়া রান্নার আনুমানিক গাইড।
+            কাবাবের নির্দিষ্ট ধরন, চিকেনের কাট, ঝাল ও স্বাদের পছন্দ অনুযায়ী
+            মশলার পরিমাণ সামঞ্জস্য করুন।
+          </div>
+        </section>
+      </main>
+    </div>
+    <toast-notifications></toast-notifications>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/lucide@1.97.0/dist/umd/lucide.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <script defer src="/components.js"></script>
+    <script defer src="/script.js"></script>
+  </body>
+</html>
