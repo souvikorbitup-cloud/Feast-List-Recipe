@@ -120,6 +120,12 @@ if (list && filter) {
         count: getAssignedCount("__all__"),
         done: getDoneCount("__all__"),
       },
+      {
+        value: "__unchecked__",
+        label: "Unchecked",
+        count: data.items.filter((item) => !item.checked).length,
+        countOnly: true,
+      },
       ...data.people.map((person, index) => ({
         value: person,
         label: person,
@@ -130,7 +136,7 @@ if (list && filter) {
         index,
       })).filter((option) => option.count > 0),
     ];
-    options.forEach(({ value, label, count, done, index }) => {
+    options.forEach(({ value, label, count, done, countOnly, index }) => {
       const entry = document.createElement("li");
       entry.className = "assignee-legend-item";
       if (index !== undefined) {
@@ -151,7 +157,9 @@ if (list && filter) {
       swatch.setAttribute("aria-hidden", "true");
       button.append(
         swatch,
-        document.createTextNode(`${label} (${done}/${count})`),
+        document.createTextNode(
+          countOnly ? `${label} (${count})` : `${label} (${done}/${count})`,
+        ),
       );
       entry.appendChild(button);
       assigneeLegend.appendChild(entry);
@@ -166,7 +174,9 @@ if (list && filter) {
       const categoryItems = data.items.filter(
         (item) =>
           item.category === category &&
-          (person === "__all__" || item.assignedTo === person),
+          (person === "__unchecked__"
+            ? !item.checked
+            : person === "__all__" || item.assignedTo === person),
       );
       if (!categoryItems.length) return;
 
@@ -200,9 +210,13 @@ if (list && filter) {
           assignment.disabled = item.checked;
           actions.hidden = item.checked;
           updateProgress();
-          renderAssigneeLegend();
           markDirty(item, "item");
           saveData("Purchase status saved.");
+          if (filter.value === "__unchecked__") {
+            render();
+          } else {
+            renderAssigneeLegend();
+          }
         });
 
         const description = document.createElement("div");
@@ -373,9 +387,11 @@ if (list && filter) {
 
     filter.replaceChildren();
     addOption(filter, "__all__", "Everyone");
+    addOption(filter, "__unchecked__", "Unchecked");
     data.people.forEach((person) => addOption(filter, person, person));
     const selectedStillExists =
       selectedPerson === "__all__" ||
+      selectedPerson === "__unchecked__" ||
       data.people.includes(selectedPerson);
     filter.value = selectedStillExists ? selectedPerson : "__all__";
 
