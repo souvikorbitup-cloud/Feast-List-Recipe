@@ -386,6 +386,9 @@ h2 {
   gap: 6px;
   align-items: center;
 }
+.item-actions[hidden] {
+  display: none;
+}
 .item-actions button,
 .form-actions button {
   padding: 7px 9px;

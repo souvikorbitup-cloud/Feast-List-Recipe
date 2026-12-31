@@ -197,7 +197,10 @@ if (list && filter) {
         checkbox.addEventListener("change", () => {
           item.checked = checkbox.checked;
           row.classList.toggle("done", item.checked);
+          assignment.disabled = item.checked;
+          actions.hidden = item.checked;
           updateProgress();
+          renderAssigneeLegend();
           markDirty(item, "item");
           saveData("Purchase status saved.");
         });
@@ -229,6 +232,7 @@ if (list && filter) {
           addOption(assignment, personName, personName),
         );
         assignment.value = item.assignedTo;
+        assignment.disabled = item.checked;
         assignment.addEventListener("change", () => {
           item.assignedTo = assignment.value;
           markDirty(item, "item");
@@ -247,6 +251,7 @@ if (list && filter) {
             "trash-2",
           ),
         );
+        actions.hidden = item.checked;
         row.append(checkbox, description, quantity, assignment, actions);
         section.appendChild(row);
       });
