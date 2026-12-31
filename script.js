@@ -103,16 +103,34 @@ if (list && filter) {
 
   function renderAssigneeLegend() {
     assigneeLegend.replaceChildren();
+    const getAssignedCount = (person) =>
+      person === "__all__"
+        ? data.items.length
+        : data.items.filter((item) => item.assignedTo === person).length;
+    const getDoneCount = (person) =>
+      person === "__all__"
+        ? data.items.filter((item) => item.checked).length
+        : data.items.filter(
+            (item) => item.assignedTo === person && item.checked,
+          ).length;
     const options = [
-      { value: "__all__", label: "Everyone", count: data.items.length },
+      {
+        value: "__all__",
+        label: "Everyone",
+        count: getAssignedCount("__all__"),
+        done: getDoneCount("__all__"),
+      },
       ...data.people.map((person, index) => ({
         value: person,
         label: person,
         count: data.items.filter((item) => item.assignedTo === person).length,
+        done: data.items.filter(
+          (item) => item.assignedTo === person && item.checked,
+        ).length,
         index,
       })).filter((option) => option.count > 0),
     ];
-    options.forEach(({ value, label, count, index }) => {
+    options.forEach(({ value, label, count, done, index }) => {
       const entry = document.createElement("li");
       entry.className = "assignee-legend-item";
       if (index !== undefined) {
@@ -133,7 +151,7 @@ if (list && filter) {
       swatch.setAttribute("aria-hidden", "true");
       button.append(
         swatch,
-        document.createTextNode(`${label} (${count})`),
+        document.createTextNode(`${label} (${done}/${count})`),
       );
       entry.appendChild(button);
       assigneeLegend.appendChild(entry);
