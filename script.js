@@ -40,6 +40,7 @@ if (list && filter) {
   };
   let data;
   let editingId = null;
+  let uncheckedOnly = false;
   let trashOpen = false;
   let confirmationResolver = null;
   let saveQueue = Promise.resolve();
@@ -147,9 +148,17 @@ if (list && filter) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "assignee-legend-button";
-      button.setAttribute("aria-pressed", String(filter.value === value));
+      button.setAttribute(
+        "aria-pressed",
+        String(
+          value === "__unchecked__"
+            ? uncheckedOnly
+            : !uncheckedOnly && filter.value === value,
+        ),
+      );
       button.addEventListener("click", () => {
-        filter.value = value;
+        uncheckedOnly = value === "__unchecked__";
+        filter.value = uncheckedOnly ? "__all__" : value;
         render();
       });
       const swatch = document.createElement("span");
@@ -174,9 +183,8 @@ if (list && filter) {
       const categoryItems = data.items.filter(
         (item) =>
           item.category === category &&
-          (person === "__unchecked__"
-            ? !item.checked
-            : person === "__all__" || item.assignedTo === person),
+          (!uncheckedOnly || !item.checked) &&
+          (uncheckedOnly || person === "__all__" || item.assignedTo === person),
       );
       if (!categoryItems.length) return;
 
@@ -212,7 +220,7 @@ if (list && filter) {
           updateProgress();
           markDirty(item, "item");
           saveData("Purchase status saved.");
-          if (filter.value === "__unchecked__") {
+          if (uncheckedOnly) {
             render();
           } else {
             renderAssigneeLegend();
@@ -387,11 +395,9 @@ if (list && filter) {
 
     filter.replaceChildren();
     addOption(filter, "__all__", "Everyone");
-    addOption(filter, "__unchecked__", "Unchecked");
     data.people.forEach((person) => addOption(filter, person, person));
     const selectedStillExists =
       selectedPerson === "__all__" ||
-      selectedPerson === "__unchecked__" ||
       data.people.includes(selectedPerson);
     filter.value = selectedStillExists ? selectedPerson : "__all__";
 
@@ -610,7 +616,10 @@ if (list && filter) {
   confirmDialog.addEventListener("click", (event) => {
     if (event.target === confirmDialog) finishConfirmation(false);
   });
-  filter.addEventListener("change", render);
+  filter.addEventListener("change", () => {
+    uncheckedOnly = false;
+    render();
+  });
   recycleBinButton.addEventListener("recycle-bin-toggle", () => {
     trashOpen = !trashOpen;
     renderTrash();
